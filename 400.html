@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>400 | Bad Request</title>
+		<style>
+			html,
+			body {
+				height: 100%;
+				margin: 0;
+				background: #000;
+				display: flex;
+				flex-direction: column;
+				justify-content: center;
+				align-items: center;
+				color: #00ff99;
+				font-family: Consolas, "Courier New", monospace;
+				overflow: hidden;
+			}
+
+			.ascii-container {
+				display: flex;
+				justify-content: center;
+				align-items: center;
+				width: 130vw;
+				height: 70vh;
+				overflow: visible;
+				perspective: 1000px;
+			}
+
+			pre {
+				margin: 0;
+				line-height: 1;
+				white-space: pre;
+				text-align: left;
+				text-shadow: 0 0 8px #00ff99, 0 0 20px #00ff99, 0 0 40px #00ff99;
+				transform: scale(2.2);
+				transform-origin: center;
+				animation: spin 18s infinite linear, glitch 2s infinite steps(1);
+			}
+
+			@keyframes spin {
+				0% {
+					transform: scale(2.2) rotateY(0deg);
+				}
+				100% {
+					transform: scale(2.2) rotateY(360deg);
+				}
+			}
+
+			@keyframes glitch {
+				0% {
+					text-shadow: 0 0 8px #00ff99, 0 0 20px #00ff99, 0 0 40px #00ff99;
+				}
+				20% {
+					text-shadow: -2px 0 #ff00ff, 2px 0 #00ffff;
+				}
+				40% {
+					text-shadow: 2px 2px #ff0000, -2px -2px #00ffff;
+				}
+				60% {
+					text-shadow: 0 0 10px #00ff99, 2px 0 #ff00ff;
+				}
+				80% {
+					text-shadow: -2px 2px #ff0000, 2px -2px #00ffff;
+				}
+				100% {
+					text-shadow: 0 0 8px #00ff99, 0 0 20px #00ff99, 0 0 40px #00ff99;
+				}
+			}
+
+			.message {
+				margin-top: 20px;
+				font-size: 32px;
+				color: #ff3333;
+				text-shadow: 0 0 10px #ff0000, 0 0 30px #ff0000;
+				letter-spacing: 3px;
+				text-transform: uppercase;
+				animation: flicker 2s infinite;
+			}
+
+			@keyframes flicker {
+				0%,
+				19%,
+				21%,
+				23%,
+				25%,
+				54%,
+				56%,
+				100% {
+					opacity: 1;
+				}
+				20%,
+				24%,
+				55% {
+					opacity: 0.3;
+				}
+			}
+
+			button {
+				margin-top: 20px;
+				background: #00ff99;
+				color: #000;
+				border: none;
+				padding: 12px 26px;
+				border-radius: 8px;
+				font-family: inherit;
+				font-weight: bold;
+				cursor: pointer;
+				box-shadow: 0 0 10px #00ff99;
+				transition: 0.3s;
+			}
+
+			button:hover {
+				background: #00ffaa;
+				box-shadow: 0 0 20px #00ffaa;
+			}
+
+			.credits {
+				position: fixed;
+				bottom: 8px;
+				color: #444;
+				font-size: 12px;
+			}
+		</style>
+	</head>
+	<body>
+		<div class="ascii-container">
+			<pre id="glitchArt">
+  [ SYSTEM ERROR ]
+  > Parsing request...
+  > ??@#%*!?! — INVALID HEADER —
+  > Shutting down sanity...
+
+      .----.
+    _/      \_
+   / |      | \
+  |  |______|  |
+  |  /------\  |
+   \_\______/_/
+     \      /
+      '----'
+			</pre
+			>
+		</div>
+
+		<div class="message">400 | Bad Request</div>
+		<div class="credits">ASCII art © Onslaught</div>
+
+		<script>
+			const params = new URLSearchParams(window.location.search);
+			const source = params.get("source");
+			const redirectURL = source || "https://onslaught2342.github.io/";
+
+			if (source) {
+				const btn = document.createElement("button");
+				btn.textContent = "Return Home";
+				btn.onclick = () => (window.location.href = redirectURL);
+				document.body.appendChild(btn);
+			} else {
+				setTimeout(() => (window.location.href = redirectURL), 15000);
+			}
+
+			// tiny glitch animation for ASCII text
+			const glitchArt = document.getElementById("glitchArt");
+			const text = glitchArt.textContent;
+			function randomGlitch() {
+				const chars = "!@#$%^&*()_+=-[]{};:,.<>?";
+				const glitched = text
+					.split("")
+					.map((c) =>
+						Math.random() < 0.02
+							? chars[Math.floor(Math.random() * chars.length)]
+							: c
+					)
+					.join("");
+				glitchArt.textContent = glitched;
+			}
+			setInterval(randomGlitch, 120);
+		</script>
+	</body>
+</html>

@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width,initial-scale=1" />
+		<title>405 | HTTP Police</title>
+		<style>
+			:root {
+				--green: #00ff99;
+				--alert: #ff4444;
+				--accent: #00ffff;
+				--bg: #000;
+				--font: Consolas, "Courier New", monospace;
+			}
+
+			html,
+			body {
+				margin: 0;
+				height: 100%;
+				overflow: hidden;
+				background: var(--bg);
+				color: var(--green);
+				font-family: var(--font);
+			}
+
+			.bg {
+				position: fixed;
+				inset: 0;
+				background: url("assets/fbi.png") center/cover no-repeat;
+				filter: brightness(0.25) contrast(1.2);
+				z-index: 0;
+			}
+
+			.terminal-overlay {
+				position: fixed;
+				inset: 0;
+				display: flex;
+				flex-direction: column;
+				justify-content: flex-start;
+				align-items: flex-start;
+				padding: 28px;
+				background: rgba(0, 0, 0, 0.68);
+				color: var(--green);
+				font-size: clamp(15px, 2.1vw, 20px);
+				line-height: 1.45;
+				overflow: hidden;
+				z-index: 1;
+				white-space: pre-wrap;
+				text-shadow: 0 0 8px rgba(0, 255, 153, 0.12);
+				box-sizing: border-box;
+			}
+
+			.meme {
+				position: fixed;
+				top: 50%;
+				left: 50%;
+				transform: translate(-50%, -50%);
+				z-index: 2;
+				text-align: center;
+				background: rgba(0, 0, 0, 0.72);
+				padding: 30px 50px;
+				border-radius: 10px;
+				box-shadow: 0 0 40px rgba(0, 0, 0, 0.8);
+				backdrop-filter: blur(3px);
+			}
+
+			.meme h1 {
+				font-size: clamp(26px, 4.5vw, 44px);
+				color: var(--alert);
+				margin: 0 0 10px 0;
+				text-shadow: 0 0 15px var(--alert);
+			}
+
+			.meme p {
+				color: #fff;
+				font-size: clamp(14px, 2.2vw, 20px);
+				margin: 0;
+				text-shadow: 0 0 10px var(--accent);
+			}
+
+			.hud {
+				position: fixed;
+				right: 15px;
+				bottom: 15px;
+				z-index: 3;
+				background: rgba(0, 0, 0, 0.52);
+				color: var(--green);
+				padding: 8px 14px;
+				border-radius: 8px;
+				font-size: 14px;
+				box-shadow: 0 0 10px rgba(0, 255, 153, 0.12);
+			}
+
+			.credits {
+				position: fixed;
+				bottom: 8px;
+				left: 10px;
+				color: rgba(255, 255, 255, 0.08);
+				font-size: 12px;
+				z-index: 3;
+			}
+
+			@keyframes flicker {
+				0%,
+				19%,
+				21%,
+				23%,
+				25%,
+				54%,
+				56%,
+				100% {
+					opacity: 1;
+				}
+				20%,
+				24%,
+				55% {
+					opacity: 0.25;
+				}
+			}
+
+			.flicker {
+				animation: flicker 2s infinite;
+			}
+
+			.scanlines {
+				position: fixed;
+				inset: 0;
+				background: repeating-linear-gradient(
+					to bottom,
+					rgba(0, 0, 0, 0),
+					rgba(0, 0, 0, 0) 2px,
+					rgba(0, 255, 153, 0.02) 3px
+				);
+				z-index: 3;
+				pointer-events: none;
+				mix-blend-mode: overlay;
+			}
+
+			.terminal-overlay .line {
+				color: var(--green);
+			}
+			.terminal-overlay .warn {
+				color: var(--alert);
+				font-weight: 700;
+			}
+		</style>
+	</head>
+	<body>
+		<div class="bg" aria-hidden="true"></div>
+
+		<div
+			id="terminal"
+			class="terminal-overlay"
+			role="log"
+			aria-live="polite"
+		></div>
+
+		<div class="meme flicker">
+			<h1>🚨 HTTP POLICE 🚨</h1>
+			<p>
+				You’re under arrest for illegal method usage.<br /><strong
+					>Code 405.</strong
+				>
+				Hands off the <em>POST</em> button.
+			</p>
+		</div>
+
+		<div class="hud">Redirecting in <strong id="countdown">20</strong>s</div>
+
+		<div class="scanlines" aria-hidden="true"></div>
+		<div class="credits">ASCII + vibes © Onslaught</div>
+
+		<script>
+			(async () => {
+				const terminal = document.getElementById("terminal");
+				const countdownEl = document.getElementById("countdown");
+				const params = new URLSearchParams(window.location.search);
+				const source = params.get("source");
+				const redirectURL = source || "https://onslaught2342.github.io/";
+				const redirectDelay = source ? 10_000 : 20_000;
+
+				function typeLine(text, cls, speed = 10) {
+					return new Promise((resolve) => {
+						const d = document.createElement("div");
+						d.className = "line" + (cls ? " " + cls : "");
+						terminal.appendChild(d);
+						let i = 0;
+						(function tick() {
+							d.textContent = text.slice(0, i++);
+							if (i <= text.length)
+								setTimeout(tick, speed + Math.random() * 15);
+							else resolve();
+						})();
+					});
+				}
+
+				const FALLBACK_COUNTRIES = [
+					"United Kingdom",
+					"Pakistan",
+					"United States",
+					"Germany",
+					"Netherlands",
+					"France",
+					"Canada",
+					"Australia",
+					"Japan",
+					"Brazil",
+				];
+				let clientIP = "0.0.0.0";
+				let clientCity = "Unknown City";
+				let clientRegion = "";
+				let clientCountry =
+					FALLBACK_COUNTRIES[
+						Math.floor(Math.random() * FALLBACK_COUNTRIES.length)
+					];
+
+				async function getIPandLocation() {
+					try {
+						const ipapiRes = await fetch("https://ipapi.co/json/", {
+							headers: {
+								Accept: "application/json",
+								"User-Agent": navigator.userAgent,
+							},
+						});
+						if (!ipapiRes.ok) throw new Error("ipapi failed");
+						const data = await ipapiRes.json();
+						clientIP = data.ip || clientIP;
+						clientCity = data.city || clientCity;
+						clientRegion = data.region || clientRegion;
+						clientCountry = data.country_name || clientCountry;
+					} catch {
+						try {
+							const ipifyRes = await fetch(
+								"https://api.ipify.org/?format=json",
+								{
+									headers: { Accept: "application/json" },
+								}
+							);
+							const { ip } = await ipifyRes.json();
+							clientIP = ip || clientIP;
+
+							try {
+								const geoRes = await fetch(
+									`https://ipapi.co/${clientIP}/json/`
+								);
+								if (geoRes.ok) {
+									const g = await geoRes.json();
+									clientCity = g.city || clientCity;
+									clientRegion = g.region || clientRegion;
+									clientCountry = g.country_name || clientCountry;
+								}
+							} catch {}
+						} catch {}
+					}
+				}
+
+				await Promise.race([
+					getIPandLocation(),
+					new Promise((r) => setTimeout(r, 1500)),
+				]);
+
+				const LINES = [
+					"[ FBI CYBER DIVISION ] Boot sequence start...",
+					`Timestamp: ${new Date().toISOString()}`,
+					"Loading forensic modules...",
+					"Network stack inspection initiated...",
+					`Origin IP: ${clientIP}`,
+					`Geolocation lookup: ${clientCity}${
+						clientRegion ? ", " + clientRegion : ""
+					}${clientCountry ? ", " + clientCountry : ""}`,
+					"HTTP Method: POST (unauthorized)",
+					"Endpoint: /api/forbidden",
+					"Headers: Accept: */*, User-Agent: Mozilla/5.0",
+					"Payload: [REDACTED]",
+					`Anomaly score: ${Math.floor(10 + Math.random() * 80)}/100`,
+					"Cross-referencing identity fingerprints...",
+					"Tracing route via secure nodes...",
+					"Locking on possible origin coordinates...",
+					"Incident tagged: CODE 405 - METHOD NOT ALLOWED",
+					"Notifying units: HTTP POLICE",
+					"Preparing redirect to safe zone...",
+				];
+
+				for (const line of LINES) {
+					const cls = /CODE 405|ERROR|ALERT/i.test(line) ? "warn" : "";
+					await typeLine("> " + line, cls, 12);
+					await new Promise((r) => setTimeout(r, 120 + Math.random() * 200));
+				}
+
+				let timeLeft = Math.ceil(redirectDelay / 1000);
+				countdownEl.textContent = timeLeft;
+				const tick = setInterval(() => {
+					timeLeft--;
+					countdownEl.textContent = timeLeft;
+					if (timeLeft <= 0) {
+						clearInterval(tick);
+						document.body.style.transition =
+							"filter .26s ease, opacity .26s ease";
+						document.body.style.filter = "blur(2px)";
+						document.body.style.opacity = "0.96";
+						setTimeout(() => (window.location.href = redirectURL), 300);
+					}
+				}, 1000);
+			})();
+		</script>
+	</body>
+</html>

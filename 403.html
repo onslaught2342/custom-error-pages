@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>403 | Not Allowed</title>
+		<style>
+			html,
+			body {
+				height: 100%;
+				margin: 0;
+				background: #000;
+				display: flex;
+				flex-direction: column;
+				justify-content: center;
+				align-items: center;
+				color: #00ff99;
+				font-family: Consolas, "Courier New", monospace;
+				overflow: hidden;
+			}
+
+			.ascii-container {
+				display: flex;
+				justify-content: center;
+				align-items: center;
+				width: 130vw;
+				height: 70vh;
+				overflow: visible;
+				perspective: 1000px;
+			}
+
+			pre {
+				margin: 0;
+				line-height: 1;
+				white-space: pre;
+				text-align: left;
+				text-shadow: 0 0 8px #00ff99, 0 0 20px #00ff99, 0 0 40px #00ff99;
+				transform: scale(2.2);
+				transform-origin: center;
+				animation: spin 16s infinite linear,
+					glow 2.5s ease-in-out infinite alternate;
+			}
+
+			@keyframes spin {
+				0% {
+					transform: scale(2.2) rotateY(0deg);
+				}
+				100% {
+					transform: scale(2.2) rotateY(360deg);
+				}
+			}
+
+			@keyframes glow {
+				from {
+					text-shadow: 0 0 8px #00ff99, 0 0 20px #00ff99, 0 0 40px #00ff99;
+				}
+				to {
+					text-shadow: 0 0 15px #00ffaa, 0 0 40px #00ffaa, 0 0 80px #00ffaa;
+				}
+			}
+
+			.message {
+				margin-top: 20px;
+				font-size: 32px;
+				color: #ff3333;
+				text-shadow: 0 0 10px #ff0000, 0 0 30px #ff0000;
+				letter-spacing: 3px;
+				text-transform: uppercase;
+			}
+
+			button {
+				margin-top: 20px;
+				background: #00ff99;
+				color: #000;
+				border: none;
+				padding: 12px 26px;
+				border-radius: 8px;
+				font-family: inherit;
+				font-weight: bold;
+				cursor: pointer;
+				box-shadow: 0 0 10px #00ff99;
+				transition: 0.3s;
+			}
+
+			button:hover {
+				background: #00ffaa;
+				box-shadow: 0 0 20px #00ffaa;
+			}
+
+			.credits {
+				position: fixed;
+				bottom: 8px;
+				color: #444;
+				font-size: 12px;
+			}
+		</style>
+	</head>
+	<body>
+		<div class="ascii-container">
+			<pre>
+         / \
+        |\_/|
+        |---|
+        |   |
+        |   |
+      _ |=-=| _
+  _  / \|   |/ \
+ / \|   |   |   ||\
+|   |   |   |   | \>
+|   |   |   |   |   \
+| -   -   -   - |)   )
+|                   /
+ \                 /
+  \               /
+   \             /
+    \           /
+</pre
+			>
+		</div>
+
+		<div class="message">403 | Not Allowed</div>
+		<div class="credits">ASCII art © Onslaught</div>
+
+		<script>
+			const params = new URLSearchParams(window.location.search);
+			const source = params.get("source");
+			const redirectURL = source || "https://onslaught2342.github.io/";
+
+			if (source) {
+				const btn = document.createElement("button");
+				btn.textContent = "Return Home";
+				btn.onclick = () => (window.location.href = redirectURL);
+				document.body.appendChild(btn);
+			} else {
+				setTimeout(() => (window.location.href = redirectURL), 15000);
+			}
+		</script>
+	</body>
+</html>
